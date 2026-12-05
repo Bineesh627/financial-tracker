@@ -59,7 +59,9 @@ table thead th { text-transform: uppercase; letter-spacing: 0.06em; font-size: 1
 table tbody tr:last-child { border-bottom: 0; }
 
 /* soft entrance for each page */
-main > div:last-child { animation: rise .4s ease-out both; }
+/* opacity only: a transform animation here would trap position:fixed dialogs inside the page */
+@keyframes page-in { from { opacity: 0; } to { opacity: 1; } }
+main > div:last-child { animation: page-in .35s ease-out; }
 
 /* thin scrollbars */
 * { scrollbar-width: thin; scrollbar-color: #242C57 transparent; }
