@@ -1,0 +1,58 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html, body {
+  background: #080A18;
+  color: #E8EBFF;
+  min-height: 100%;
+}
+
+body {
+  background-image:
+    radial-gradient(900px 500px at 85% -10%, rgba(139, 124, 255, 0.18), transparent 60%),
+    radial-gradient(700px 400px at -5% 110%, rgba(61, 224, 197, 0.10), transparent 60%);
+  background-attachment: fixed;
+  -webkit-font-smoothing: antialiased;
+}
+
+.num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+
+@layer components {
+  .glass {
+    @apply rounded-2xl border border-edge/80 bg-panel/70 backdrop-blur-xl;
+  }
+  .field {
+    @apply w-full rounded-xl border border-edge bg-ink/80 px-3 py-2.5 text-sm text-text placeholder:text-muted/60
+      outline-none transition focus:border-violet focus:ring-2 focus:ring-violet/30;
+  }
+  .btn {
+    @apply inline-flex min-h-[40px] items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium transition
+      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet/60 disabled:opacity-50;
+  }
+  .btn-primary { @apply btn bg-violet text-void hover:bg-violet-soft; }
+  .btn-ghost { @apply btn border border-edge text-text hover:bg-edge/40; }
+  .btn-danger { @apply btn border border-coral/40 text-coral hover:bg-coral/10; }
+}
+
+/* chevron for selects (appearance is reset so they match the inputs) */
+select.field {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238E96C4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+}
+select.field option { background: #0E1230; color: #E8EBFF; }
+
+/* thin scrollbars */
+* { scrollbar-width: thin; scrollbar-color: #242C57 transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* safe-area for phones with home indicator */
+.safe-bottom { padding-bottom: max(env(safe-area-inset-bottom), 0px); }
