@@ -8,7 +8,7 @@
 --    linked from the payment by interest_expense_id.
 --  * Remaining balance is derived: borrowed amount minus principal repaid. It is never typed in.
 
-create table if not exists payables (
+create table payables (
   id uuid primary key default gen_random_uuid(),
   lender_name text not null,
   principal numeric(14,2) not null check (principal > 0),
@@ -21,7 +21,7 @@ create table if not exists payables (
   created_at timestamptz not null default now()
 );
 
-create table if not exists payable_payments (
+create table payable_payments (
   id uuid primary key default gen_random_uuid(),
   payable_id uuid not null references payables(id) on delete cascade,
   payment_date date not null default current_date,
@@ -33,7 +33,7 @@ create table if not exists payable_payments (
   created_at timestamptz not null default now(),
   check (interest_portion <= amount)
 );
-create index if not exists payable_payments_payable_id_idx on payable_payments (payable_id);
+create index on payable_payments (payable_id);
 
 -- principal repaid can never exceed what was borrowed
 create or replace function check_payable_balance() returns trigger language plpgsql as $$
@@ -48,7 +48,6 @@ begin
   end if;
   return null;
 end $$;
-drop trigger if exists trg_payable_balance on payable_payments;
 create trigger trg_payable_balance after insert or update or delete on payable_payments
   for each row execute function check_payable_balance();
 
@@ -79,7 +78,7 @@ create or replace view ledger as
     from payables b where b.credited_account_id is not null
   union all
   select 'pr:'||x.id, x.payment_date, 'Debt Repayment', 'Repayment · '||b.lender_name, x.account_id, null,
-         -(x.amount - x.interest_portion), (x.amount - x.interest_portion)::numeric(14,2), null
+         -(x.amount - x.interest_portion), x.amount - x.interest_portion, null
     from payable_payments x join payables b on b.id = x.payable_id
    where x.amount - x.interest_portion > 0
   union all
@@ -101,8 +100,6 @@ declare t text;
 begin
   foreach t in array array['payables','payable_payments'] loop
     execute format('alter table %I enable row level security', t);
-    execute format('drop policy if exists "read %1$s" on %1$I', t);
-    execute format('drop policy if exists "write %1$s" on %1$I', t);
     execute format('create policy "read %1$s" on %1$I for select to authenticated using (true)', t);
     execute format('create policy "write %1$s" on %1$I for all to authenticated
                     using (current_app_role() in (''Owner'',''Admin'',''Editor''))

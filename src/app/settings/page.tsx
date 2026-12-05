@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useStore } from "@/lib/store";
 import { useAuth } from "@/lib/auth";
+import { useInstall } from "@/lib/install";
 import { Card, Confirm, Field, Input, PageHeader, Select } from "@/components/ui";
 
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -10,6 +11,7 @@ const MONTHS = ["January", "February", "March", "April", "May", "June", "July", 
 export default function SettingsPage() {
   const { db, mode, insert, update, resetDemo, clearAll } = useStore();
   const { canAdmin } = useAuth();
+  const { installed, canPrompt, ios, install } = useInstall();
   const s = db.settings[0];
   const [name, setName] = useState(s?.display_name ?? "My Finances");
   const [fy, setFy] = useState(String(s?.financial_year_start_month ?? 4));
@@ -45,6 +47,22 @@ export default function SettingsPage() {
           <button className="btn-primary" onClick={save} disabled={!canAdmin}>Save settings</button>
           {saved && <span role="status" className="text-sm text-aqua">Saved</span>}
         </div>
+      </Card>
+
+      <Card className="mb-4 space-y-3">
+        <h2 className="font-medium">Get the app</h2>
+        {installed ? (
+          <p className="text-sm text-muted">Ledgerly is installed on this device.</p>
+        ) : canPrompt ? (
+          <>
+            <p className="text-sm text-muted">Install Ledgerly on this device. It opens in its own window with an icon on your home screen or desktop, no app store needed.</p>
+            <button className="btn-primary" onClick={install}>Download &amp; install app</button>
+          </>
+        ) : ios ? (
+          <p className="text-sm text-muted">On iPhone or iPad: tap the Share button in Safari, then <strong>Add to Home Screen</strong>.</p>
+        ) : (
+          <p className="text-sm text-muted">Use Chrome or Edge and open this page over HTTPS (or localhost): an <strong>Install</strong> option appears here and in the address bar. In Safari on Mac, use File &gt; Add to Dock.</p>
+        )}
       </Card>
 
       <Card className="space-y-3">

@@ -13,6 +13,12 @@ npm run dev        # http://localhost:3000
 With no environment variables the app runs in **demo mode**: sample data is kept in your browser
 (Settings can restore or clear it). Nothing leaves your machine.
 
+## Install it as an app
+
+Ledgerly is an installable web app (PWA). Deploy it over HTTPS (for example on Vercel) or run it locally, then open it in Chrome or Edge:
+use **Settings > Get the app** or the **Install app** button in the sidebar. On iPhone/iPad use Share > Add to Home Screen.
+Once installed it opens in its own window and reopens offline with the pages you have already visited.
+
 ## Connect Supabase
 
 1. Create a Supabase project.

@@ -5,11 +5,12 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   BarChart3, Banknote, CircleUserRound, CreditCard, Gauge, HandCoins, Landmark, LayoutGrid, LogOut, Menu, PiggyBank, Receipt,
-  Repeat, Settings, ShieldCheck, Tags, Target, TrendingUp, Wallet, X,
+  Download, Repeat, Settings, ShieldCheck, Tags, Target, TrendingUp, Wallet, X,
 } from "lucide-react";
 import { cn } from "@/lib/format";
 import { useAuth } from "@/lib/auth";
 import { useStore } from "@/lib/store";
+import { useInstall } from "@/lib/install";
 
 const NAV = [
   { href: "/", label: "Dashboard", icon: Gauge },
@@ -69,6 +70,16 @@ function Brand() {
   );
 }
 
+function InstallButton() {
+  const { canPrompt, installed, install } = useInstall();
+  if (installed || !canPrompt) return null;
+  return (
+    <button onClick={install} className="btn-ghost w-full justify-center gap-2">
+      <Download size={16} /> Install app
+    </button>
+  );
+}
+
 function UserChip() {
   const { email, role, signOut, authRequired } = useAuth();
   return (
@@ -110,6 +121,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
       <aside className="sticky top-0 hidden h-dvh flex-col gap-5 border-r border-edge/70 bg-ink/60 p-4 backdrop-blur-xl lg:flex">
         <Brand />
         <div className="-mr-2 flex-1 overflow-y-auto pr-2"><NavList /></div>
+        <InstallButton />
         <UserChip />
       </aside>
 
@@ -130,6 +142,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
               <button onClick={() => setDrawer(false)} className="btn-ghost !px-2.5" aria-label="Close menu"><X size={18} /></button>
             </div>
             <div className="flex-1 overflow-y-auto"><NavList onNavigate={() => setDrawer(false)} /></div>
+            <InstallButton />
             <UserChip />
           </div>
         </div>
