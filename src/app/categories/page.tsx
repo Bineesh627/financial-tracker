@@ -7,7 +7,7 @@ import { useAuth } from "@/lib/auth";
 import { money } from "@/lib/format";
 import type { Category } from "@/lib/types";
 import { Card, Confirm, Empty, Field, Input, PageHeader, Sheet } from "@/components/ui";
-import { PALETTE } from "@/components/charts";
+import { PALETTE } from "@/components/chart-kit";
 
 export default function CategoriesPage() {
   const { db, insert, update, remove } = useStore();

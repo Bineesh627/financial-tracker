@@ -24,9 +24,9 @@ Once installed it opens in its own window and reopens offline with the pages you
 1. Create a Supabase project.
 2. Run `supabase/migrations/0001_init.sql` in the SQL editor, then `0002_leads_followups.sql` (leads, follow-ups and the pending-payments view), then `0003_savings_goals.sql` (savings goals), then `0004_payables.sql` (loans & payables). Run each once, in that order.
 3. Copy `.env.example` to `.env.local` and fill in the project URL and anon key.
-4. Create your login in Supabase: Authentication > Users > Add user (tick Auto Confirm). The app has no sign-up page, only sign-in.
+4. Create **your own first login** in Supabase: Authentication > Users > Add user (tick Auto Confirm). The app has no sign-up page, only sign-in.
    Then turn off public sign-ups: Authentication > Sign In / Providers > turn off "Allow new users to sign up".
-   The first person to sign in becomes the Owner. To add others, create their login in Supabase, then add their email under User Management.
+   The first person to sign in becomes the Owner. To add others, open **User Management > Add user**, enter their name, email, role and a password: the login is created for them. This needs `SUPABASE_SERVICE_ROLE_KEY` in `.env.local` (and in your host's environment variables when deployed). Owners and Admins can also set a new password for anyone from the Edit screen.
 5. Restart `npm run dev` and sign in.
 
 ## How the money logic works

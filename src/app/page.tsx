@@ -9,7 +9,8 @@ import { useStore } from "@/lib/store";
 import { dashboard, rangeFor, type RangeKey } from "@/lib/calc";
 import { cn, fmtDate, money, moneyShort, pct } from "@/lib/format";
 import { Badge, Card, CardTitle, Empty, PageHeader } from "@/components/ui";
-import { CashFlowChart, Donut, IncomeVsExpenses, LegendList, NoData, PerformanceChart } from "@/components/charts";
+import { CashFlowChart, Donut, IncomeVsExpenses, PerformanceChart } from "@/components/charts-lazy";
+import { LegendList, NoData } from "@/components/chart-kit";
 
 const RANGES: { key: RangeKey; label: string }[] = [
   { key: "today", label: "Today" },

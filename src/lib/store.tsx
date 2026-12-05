@@ -43,19 +43,33 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   // initial load
   useEffect(() => {
     let cancelled = false;
+    let unsub: (() => void) | undefined;
     (async () => {
       if (sb) {
-        const next = emptyDB();
-        try {
-          for (const t of Object.keys(next) as TableName[]) {
-            const { data, error } = await sb.from(t).select("*");
-            if (error) throw error;
-            (next[t] as unknown[]) = data ?? [];
+        let loaded = false;
+        const load = async () => {
+          if (loaded) return; // SIGNED_IN can fire again on tab refocus
+          loaded = true;
+          const next = emptyDB();
+          try {
+            // all tables in parallel (was one after another)
+            const tables = Object.keys(next) as TableName[];
+            const results = await Promise.all(tables.map((t) => sb.from(t).select("*")));
+            results.forEach((r, i) => {
+              if (r.error) throw r.error;
+              (next[tables[i]] as unknown[]) = r.data ?? [];
+            });
+            if (!cancelled) { setDb(next); setError(null); }
+          } catch (e) {
+            loaded = false;
+            if (!cancelled) setError((e as Error).message);
           }
-          if (!cancelled) setDb(next);
-        } catch (e) {
-          if (!cancelled) setError((e as Error).message);
-        }
+        };
+        // nothing to fetch before sign-in (the data is private); fetch as soon as a session exists
+        const { data: { session } } = await sb.auth.getSession();
+        if (session) await load();
+        const { data: sub } = sb.auth.onAuthStateChange((evt) => { if (evt === "SIGNED_IN") load(); });
+        unsub = () => sub.subscription.unsubscribe();
       } else {
         try {
           const raw = localStorage.getItem(LS_KEY);
@@ -77,7 +91,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       }
       if (!cancelled) setReady(true);
     })();
-    return () => { cancelled = true; };
+    return () => { cancelled = true; unsub?.(); };
   }, [sb]);
 
   // persist demo data

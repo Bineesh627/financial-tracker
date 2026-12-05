@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Wallet } from "lucide-react";
 import { getSupabase } from "@/lib/supabase";
-import { Field, Input } from "@/components/ui";
+import { Field, Input, PasswordInput } from "@/components/ui";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -37,7 +37,7 @@ export default function LoginPage() {
         </div>
         {!sb && <p className="rounded-xl border border-amber/30 bg-amber/10 p-3 text-xs text-amber">Supabase isn’t configured, so sign-in is skipped in demo mode.</p>}
         <Field label="Email"><Input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></Field>
-        <Field label="Password"><Input type="password" required minLength={8} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
+        <Field label="Password"><PasswordInput required minLength={8} autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></Field>
         {msg && <p role="alert" className="text-sm text-coral">{msg}</p>}
         <button className="btn-primary w-full" disabled={busy}>{busy ? "Please wait…" : "Sign in"}</button>
       </form>

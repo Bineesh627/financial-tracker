@@ -9,7 +9,8 @@ import { fmtDate, money, moneyShort, pct, todayISO } from "@/lib/format";
 import { ASSET_TYPES, type AssetType, type Investment } from "@/lib/types";
 import { Badge, Card, CardTitle, Confirm, DataTable, Empty, ExportMenu, Field, Input, PageHeader, Select, Sheet, Textarea, type Col } from "@/components/ui";
 import { AccountSelect, num } from "@/components/pickers";
-import { Donut, LegendList, ValueLine } from "@/components/charts";
+import { Donut, ValueLine } from "@/components/charts-lazy";
+import { LegendList } from "@/components/chart-kit";
 
 type Row = Investment & ReturnType<typeof investmentSummary> & { cagr: number };
 
