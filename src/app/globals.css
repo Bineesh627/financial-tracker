@@ -14,8 +14,10 @@ html, body {
 
 body {
   background-image:
-    radial-gradient(900px 500px at 85% -10%, rgba(139, 124, 255, 0.18), transparent 60%),
-    radial-gradient(700px 400px at -5% 110%, rgba(61, 224, 197, 0.10), transparent 60%);
+    radial-gradient(1000px 560px at 88% -12%, rgba(139, 124, 255, 0.22), transparent 60%),
+    radial-gradient(800px 460px at -8% 108%, rgba(61, 224, 197, 0.13), transparent 60%),
+    radial-gradient(rgba(142, 150, 196, 0.07) 1px, transparent 1px);
+  background-size: auto, auto, 26px 26px;
   background-attachment: fixed;
   -webkit-font-smoothing: antialiased;
 }
@@ -24,7 +26,8 @@ body {
 
 @layer components {
   .glass {
-    @apply rounded-2xl border border-edge/80 bg-panel/70 backdrop-blur-xl;
+    @apply rounded-2xl border border-edge/70 bg-gradient-to-b from-panel/80 to-panel/55 backdrop-blur-xl;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 30px -18px rgba(0, 0, 0, 0.7);
   }
   .field {
     @apply w-full rounded-xl border border-edge bg-ink/80 px-3 py-2.5 text-sm text-text placeholder:text-muted/60
@@ -34,9 +37,13 @@ body {
     @apply inline-flex min-h-[40px] items-center justify-center gap-2 rounded-xl px-4 text-sm font-medium transition
       focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet/60 disabled:opacity-50;
   }
-  .btn-primary { @apply btn bg-violet text-void hover:bg-violet-soft; }
-  .btn-ghost { @apply btn border border-edge text-text hover:bg-edge/40; }
+  .btn-primary {
+    @apply btn bg-gradient-to-br from-violet to-violet-deep text-white shadow-[0_6px_20px_-6px_rgba(139,124,255,0.7)] hover:-translate-y-px hover:from-violet-soft hover:to-violet active:translate-y-0;
+  }
+  .btn-ghost { @apply btn border border-edge bg-ink/40 text-text hover:border-violet/40 hover:bg-edge/40; }
   .btn-danger { @apply btn border border-coral/40 text-coral hover:bg-coral/10; }
+  /* compact buttons for page-header toolbars */
+  .btn-sm { @apply !min-h-[36px] !gap-1.5 !rounded-lg !px-3 !text-[13px]; }
 }
 
 /* chevron for selects (appearance is reset so they match the inputs) */
@@ -46,6 +53,13 @@ select.field {
   background-position: right 0.75rem center;
 }
 select.field option { background: #0E1230; color: #E8EBFF; }
+
+/* tables: quieter header, clearer rows */
+table thead th { text-transform: uppercase; letter-spacing: 0.06em; font-size: 11px; }
+table tbody tr:last-child { border-bottom: 0; }
+
+/* soft entrance for each page */
+main > div:last-child { animation: rise .4s ease-out both; }
 
 /* thin scrollbars */
 * { scrollbar-width: thin; scrollbar-color: #242C57 transparent; }

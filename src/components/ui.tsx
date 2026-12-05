@@ -8,12 +8,15 @@ import { cn } from "@/lib/format";
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: string; actions?: React.ReactNode }) {
   return (
-    <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
       <div className="min-w-0">
-        <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{title}</h1>
-        {subtitle && <p className="mt-1 max-w-prose text-sm text-muted">{subtitle}</p>}
+        <h1 className="flex items-center gap-3 text-2xl font-semibold tracking-tight sm:text-3xl">
+          <span aria-hidden className="h-7 w-1 shrink-0 rounded-full bg-gradient-to-b from-violet to-aqua" />
+          {title}
+        </h1>
+        {subtitle && <p className="mt-1.5 max-w-prose pl-4 text-sm leading-relaxed text-muted">{subtitle}</p>}
       </div>
-      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+      {actions && <div className="flex flex-wrap items-center gap-2 lg:shrink-0 lg:justify-end [&_.btn]:btn-sm">{actions}</div>}
     </div>
   );
 }
@@ -99,8 +102,8 @@ export function Select({ children, ...p }: React.SelectHTMLAttributes<HTMLSelect
 /* ---------------------------- dialog / bottom sheet ----------------------- */
 
 export function Sheet({
-  open, onClose, title, children, footer,
-}: { open: boolean; onClose: () => void; title: string; children: React.ReactNode; footer?: React.ReactNode }) {
+  open, onClose, title, children, footer, wide,
+}: { open: boolean; onClose: () => void; title: string; children: React.ReactNode; footer?: React.ReactNode; wide?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -122,7 +125,7 @@ export function Sheet({
       <button aria-label="Close" className="absolute inset-0 bg-void/70 backdrop-blur-sm" onClick={onClose} />
       <div
         ref={ref}
-        className="glass relative flex max-h-[92dvh] w-full flex-col rounded-b-none border-b-0 bg-ink/95 shadow-glow animate-rise sm:max-w-xl sm:rounded-2xl sm:border-b"
+        className={cn("glass relative flex max-h-[92dvh] w-full flex-col rounded-b-none border-b-0 bg-ink/95 shadow-glow animate-rise sm:rounded-2xl sm:border-b", wide ? "sm:max-w-2xl" : "sm:max-w-xl")}
       >
         <div className="flex items-center justify-between border-b border-edge/70 px-5 py-4">
           <h2 className="text-lg font-semibold">{title}</h2>
@@ -233,15 +236,33 @@ export function DataTable<T extends { id?: string; key?: string }>({
 /* ------------------------------ export menu ------------------------------- */
 
 import { exportCSV, exportExcel, exportPDF, type ExportTable } from "@/lib/export";
-import { Download } from "lucide-react";
+import { ChevronDown, Download } from "lucide-react";
 
 export function ExportMenu({ table }: { table: () => ExportTable }) {
+  const [open, setOpen] = useShowState(false);
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: MouseEvent) => { if (!box.current?.contains(e.target as Node)) setOpen(false); };
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", away);
+    document.addEventListener("keydown", esc);
+    return () => { document.removeEventListener("mousedown", away); document.removeEventListener("keydown", esc); };
+  }, [open, setOpen]);
+  const items: [string, (t: ExportTable) => void][] = [["CSV (.csv)", exportCSV], ["Excel (.xlsx)", exportExcel], ["PDF (.pdf)", exportPDF]];
   return (
-    <div className="flex items-center gap-1.5">
-      <span className="hidden items-center gap-1 text-xs text-muted sm:inline-flex"><Download size={14} /> Export</span>
-      <button className="btn-ghost !min-h-[36px] !px-3" onClick={() => exportCSV(table())}>CSV</button>
-      <button className="btn-ghost !min-h-[36px] !px-3" onClick={() => exportExcel(table())}>Excel</button>
-      <button className="btn-ghost !min-h-[36px] !px-3" onClick={() => exportPDF(table())}>PDF</button>
+    <div ref={box} className="relative">
+      <button className="btn-ghost" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
+        <Download size={15} /> Export <ChevronDown size={14} className={cn("transition", open && "rotate-180")} />
+      </button>
+      {open && (
+        <div role="menu" className="absolute right-0 z-30 mt-2 w-44 animate-rise overflow-hidden rounded-xl border border-edge bg-ink p-1 shadow-glow">
+          {items.map(([label, fn]) => (
+            <button key={label} role="menuitem" className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-violet/15"
+              onClick={() => { setOpen(false); fn(table()); }}>{label}</button>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

@@ -13,17 +13,17 @@ import { useStore } from "@/lib/store";
 import { useInstall } from "@/lib/install";
 
 const NAV = [
-  { href: "/", label: "Dashboard", icon: Gauge },
-  { href: "/income", label: "Income & Receivables", short: "Income", icon: Banknote },
+  { group: "Overview", href: "/", label: "Dashboard", icon: Gauge },
+  { group: "Money", href: "/income", label: "Income & Receivables", short: "Income", icon: Banknote },
   { href: "/crm", label: "Leads & Clients", short: "Clients", icon: Target },
   { href: "/expenses", label: "Expenses", icon: Receipt },
-  { href: "/loans", label: "Receivable", short: "Receivable", icon: HandCoins },
+  { href: "/transactions", label: "Transactions", icon: Repeat },
+  { group: "Lend & save", href: "/loans", label: "Receivable", short: "Receivable", icon: HandCoins },
   { href: "/goals", label: "Savings Goals", short: "Goals", icon: PiggyBank },
   { href: "/payables", label: "Loans & Payables", short: "Debts", icon: CreditCard },
   { href: "/investments", label: "Investments & Portfolio", short: "Invest", icon: TrendingUp },
-  { href: "/transactions", label: "Transactions", icon: Repeat },
-  { href: "/reports", label: "Analytics & Reports", short: "Reports", icon: BarChart3 },
-  { href: "/accounts", label: "Bank Accounts & Wallets", short: "Accounts", icon: Landmark },
+  { group: "Insights", href: "/reports", label: "Analytics & Reports", short: "Reports", icon: BarChart3 },
+  { group: "Setup", href: "/accounts", label: "Bank Accounts & Wallets", short: "Accounts", icon: Landmark },
   { href: "/categories", label: "Categories", icon: Tags },
   { href: "/users", label: "User Management", short: "Users", icon: ShieldCheck },
   { href: "/settings", label: "Settings", icon: Settings },
@@ -40,19 +40,22 @@ function NavList({ onNavigate }: { onNavigate?: () => void }) {
   const path = usePathname();
   return (
     <nav aria-label="Main" className="flex flex-col gap-0.5">
-      {NAV.map(({ href, label, icon: Icon }) => {
+      {NAV.map(({ href, label, icon: Icon, group }: { href: string; label: string; icon: React.ElementType; group?: string }) => {
         const active = isActive(path, href);
         return (
+          <div key={href} className="group">
+            {group && <p className="mb-1 mt-5 px-3 text-[10px] font-semibold uppercase tracking-[0.14em] text-muted/60 group-first:mt-0">{group}</p>}
           <Link
-            key={href} href={href} onClick={onNavigate} aria-current={active ? "page" : undefined}
+            href={href} onClick={onNavigate} aria-current={active ? "page" : undefined}
             className={cn(
               "group flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-sm transition",
-              active ? "bg-violet/15 text-text shadow-[inset_2px_0_0_#8B7CFF]" : "text-muted hover:bg-edge/40 hover:text-text",
+              active ? "bg-gradient-to-r from-violet/25 to-violet/5 text-text shadow-[inset_2px_0_0_#8B7CFF]" : "text-muted hover:bg-edge/40 hover:text-text",
             )}
           >
             <Icon size={18} className={cn(active && "text-violet-soft")} />
             <span className="truncate">{label}</span>
           </Link>
+          </div>
         );
       })}
     </nav>

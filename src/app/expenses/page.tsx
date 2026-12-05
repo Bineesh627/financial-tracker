@@ -53,9 +53,9 @@ export default function ExpensesPage() {
             columns: ["Date", "Category", "Vendor", "Amount", "Method", "Account", "Reference", "Notes"],
             rows: rows.map((r) => [r.expense_date, r.category, r.vendor ?? "", r.amount, r.method, acc(r.account_id), r.reference ?? "", r.notes ?? ""]),
           })} />
-          {canWrite && <button className="btn-ghost" onClick={() => setImporting(true)}><Upload size={16} /> Import</button>}
-          {canWrite && <button className="btn-ghost" onClick={() => setBillForm("new")}><CalendarPlus size={16} /> Add bill</button>}
-          {canWrite && <button className="btn-primary" onClick={() => setEditing("new")}><Plus size={16} /> Add expense</button>}
+          {canWrite && <button className="btn-ghost" onClick={() => setImporting(true)}><Upload size={15} /> Import</button>}
+          {canWrite && <button className="btn-ghost" onClick={() => setBillForm("new")}><CalendarPlus size={15} /> Add bill</button>}
+          {canWrite && <button className="btn-primary" onClick={() => setEditing("new")}><Plus size={15} /> Add expense</button>}
         </>}
       />
 

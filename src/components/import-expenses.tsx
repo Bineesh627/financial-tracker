@@ -4,7 +4,8 @@ import { useMemo, useState } from "react";
 import { useStore } from "@/lib/store";
 import { money } from "@/lib/format";
 import type { Expense } from "@/lib/types";
-import { Field, Sheet, Textarea } from "./ui";
+import { Field, Input, Select, Sheet, Textarea } from "./ui";
+import { ACCOUNT_KINDS, type AccountKind } from "@/lib/types";
 import { AccountSelect } from "./pickers";
 
 type Row = { line: number; date: string; category: string; amount: number; method: string; notes: string; problem?: string; dup?: boolean };
@@ -43,6 +44,8 @@ function toMethod(s: string): string {
 /** Paste rows from a sheet (or upload a CSV) with columns: Date, Category, Amount, Method, Notes. */
 export function ImportExpenses({ onClose }: { onClose: () => void }) {
   const { db, insert } = useStore();
+  const [newAcc, setNewAcc] = useState({ name: "", kind: "Bank Account" as AccountKind, opening: "0" });
+  const [creating, setCreating] = useState(false);
   const [text, setText] = useState("");
   const [account, setAccount] = useState<string | null>(db.accounts[0]?.id ?? null);
   const [busy, setBusy] = useState(false);
@@ -83,6 +86,15 @@ export function ImportExpenses({ onClose }: { onClose: () => void }) {
   const bad = rows.filter((r) => r.problem);
   const dups = rows.filter((r) => r.dup);
 
+  async function createAccount() {
+    setCreating(true); setErr(null);
+    try {
+      const a = await insert("accounts", { name: newAcc.name.trim(), kind: newAcc.kind, opening_balance: Math.max(0, parseFloat(newAcc.opening) || 0) });
+      setAccount(a.id);
+    } catch (x) { setErr((x as Error).message); }
+    setCreating(false);
+  }
+
   async function run() {
     if (!account) return;
     setBusy(true); setErr(null);
@@ -104,7 +116,7 @@ export function ImportExpenses({ onClose }: { onClose: () => void }) {
   }
 
   return (
-    <Sheet open onClose={onClose} title="Import expenses"
+    <Sheet open wide onClose={onClose} title="Import expenses"
       footer={done ? <button className="btn-primary" onClick={onClose}>Close</button> : <>
         <button className="btn-ghost" onClick={onClose}>Cancel</button>
         <button className="btn-primary" disabled={busy || !account || good.length === 0} onClick={run}>
@@ -114,9 +126,21 @@ export function ImportExpenses({ onClose }: { onClose: () => void }) {
       {done ? <p role="status" className="text-sm text-aqua">{done}</p> : (
         <div className="space-y-3.5">
           <p className="text-sm text-muted">Paste rows copied from a spreadsheet, or choose a CSV file. Columns in order: <strong>Date, Category, Amount, Method, Notes</strong> (a leading row-number column is ignored). Dates can be 2026-08-19 or 19/08/2026.</p>
-          <Field label="Account these were paid from" hint="All imported rows are recorded against this account, so its balance goes down by their total.">
-            <AccountSelect value={account} onChange={setAccount} required />
-          </Field>
+          {db.accounts.length === 0 ? (
+            <div className="space-y-3 rounded-xl border border-amber/30 bg-amber/10 p-3.5">
+              <p className="text-sm"><strong>You have no accounts yet.</strong> Create the one these expenses were paid from; you can add more later in Bank Accounts &amp; Wallets.</p>
+              <div className="grid gap-3 sm:grid-cols-3">
+                <Field label="Account name"><Input value={newAcc.name} placeholder="e.g. HDFC Savings" onChange={(e) => setNewAcc({ ...newAcc, name: e.target.value })} /></Field>
+                <Field label="Type"><Select value={newAcc.kind} onChange={(e) => setNewAcc({ ...newAcc, kind: e.target.value as AccountKind })}>{ACCOUNT_KINDS.map((k) => <option key={k}>{k}</option>)}</Select></Field>
+                <Field label="Balance before these (₹)"><Input type="number" inputMode="decimal" min="0" value={newAcc.opening} onChange={(e) => setNewAcc({ ...newAcc, opening: e.target.value })} /></Field>
+              </div>
+              <button className="btn-primary" disabled={!newAcc.name.trim() || creating} onClick={createAccount}>{creating ? "Creating…" : "Create account"}</button>
+            </div>
+          ) : (
+            <Field label="Account these were paid from" hint="All imported rows are recorded against this account, so its balance goes down by their total.">
+              <AccountSelect value={account} onChange={setAccount} required />
+            </Field>
+          )}
           <Field label="CSV file (optional)">
             <input type="file" accept=".csv,text/csv,text/plain" className="field" onChange={async (e) => { const f = e.target.files?.[0]; if (f) setText(await f.text()); }} />
           </Field>
