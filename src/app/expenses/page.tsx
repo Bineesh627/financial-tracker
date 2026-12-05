@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { differenceInCalendarDays, parseISO } from "date-fns";
-import { CalendarPlus, Paperclip, Pencil, Plus, Trash2 } from "lucide-react";
+import { CalendarPlus, Paperclip, Upload, Pencil, Plus, Trash2 } from "lucide-react";
 import { useStore } from "@/lib/store";
 import { useAuth } from "@/lib/auth";
 import { fmtDate, money, todayISO } from "@/lib/format";
@@ -10,6 +10,7 @@ import { PAYMENT_METHODS, type Expense } from "@/lib/types";
 import { receiptHref, saveReceipt } from "@/lib/receipts";
 import { Badge, Card, Confirm, DataTable, Empty, ExportMenu, Field, Input, PageHeader, Select, Sheet, Textarea, type Col } from "@/components/ui";
 import { AccountSelect, MethodSelect, num } from "@/components/pickers";
+import { ImportExpenses } from "@/components/import-expenses";
 
 export default function ExpensesPage() {
   const { db, insert, update, remove } = useStore();
@@ -18,6 +19,7 @@ export default function ExpensesPage() {
   const [editing, setEditing] = useState<Expense | "new" | null>(null);
   const [billForm, setBillForm] = useState<Expense | "new" | null>(null);
   const [del, setDel] = useState<Expense | null>(null);
+  const [importing, setImporting] = useState(false);
 
   const rows = useMemo(() => db.expenses
     .filter((e) => !(e.is_bill && !e.paid))
@@ -33,7 +35,7 @@ export default function ExpensesPage() {
   const cols: Col<Expense>[] = [
     { key: "d", header: "Date", primary: true, render: (r) => <span>{fmtDate(r.expense_date)} · {r.vendor || r.category}</span> },
     { key: "c", header: "Category", render: (r) => r.category },
-    { key: "v", header: "Vendor", hideOnCard: true, render: (r) => r.vendor || "—" },
+    { key: "v", header: "Vendor / notes", hideOnCard: true, render: (r) => r.vendor || r.notes || "—" },
     { key: "a", header: "Amount", align: "right", render: (r) => <span className="text-coral">{money(r.amount)}</span> },
     { key: "m", header: "Method", render: (r) => r.method },
     { key: "ac", header: "Account", render: (r) => acc(r.account_id) },
@@ -51,6 +53,7 @@ export default function ExpensesPage() {
             columns: ["Date", "Category", "Vendor", "Amount", "Method", "Account", "Reference", "Notes"],
             rows: rows.map((r) => [r.expense_date, r.category, r.vendor ?? "", r.amount, r.method, acc(r.account_id), r.reference ?? "", r.notes ?? ""]),
           })} />
+          {canWrite && <button className="btn-ghost" onClick={() => setImporting(true)}><Upload size={16} /> Import</button>}
           {canWrite && <button className="btn-ghost" onClick={() => setBillForm("new")}><CalendarPlus size={16} /> Add bill</button>}
           {canWrite && <button className="btn-primary" onClick={() => setEditing("new")}><Plus size={16} /> Add expense</button>}
         </>}
@@ -109,6 +112,7 @@ export default function ExpensesPage() {
           empty={<Empty title="No expenses match these filters" hint="Clear a filter or add an expense." />} />
       </Card>
 
+      {importing && <ImportExpenses onClose={() => setImporting(false)} />}
       {editing && (
         <ExpenseForm initial={editing === "new" ? null : editing} onClose={() => setEditing(null)}
           onDelete={editing !== "new" ? () => { setDel(editing); setEditing(null); } : undefined}
