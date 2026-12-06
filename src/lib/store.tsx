@@ -16,6 +16,7 @@ interface Store {
   insert: <T extends TableName>(table: T, row: Omit<DB[T][number], "id"> & { id?: string }) => Promise<DB[T][number]>;
   update: <T extends TableName>(table: T, id: string, patch: Partial<DB[T][number]>) => Promise<void>;
   remove: (table: TableName, id: string) => Promise<void>;
+  dismissError: () => void;
   resetDemo: () => void;
   clearAll: () => void;
 }
@@ -56,6 +57,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
             const tables = Object.keys(next) as TableName[];
             const results = await Promise.all(tables.map((t) => sb.from(t).select("*")));
             results.forEach((r, i) => {
+              // the gifts table only exists after migration 0006; until then treat it as empty
+              if (r.error && tables[i] === "gifts" && /gifts|42P01|PGRST205/.test(`${r.error.code} ${r.error.message}`)) { (next.gifts as unknown[]) = []; return; }
               if (r.error) throw r.error;
               (next[tables[i]] as unknown[]) = r.data ?? [];
             });
@@ -105,7 +108,20 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     const full = { ...row, id: row.id ?? uid() } as DB[typeof table][number];
     if (sb) {
       const { data, error } = await sb.from(table).insert(row.id ? full : { ...row }).select().single();
-      if (error) { setError(error.message); throw error; }
+      if (error) {
+        // a category that already exists (names are unique) is not a failure: use the existing one
+        if (table === "categories" && error.code === "23505") {
+          const name = (row as unknown as { name: string }).name;
+          const { data: found } = await sb.from("categories").select("*").ilike("name", name).limit(1).maybeSingle();
+          if (found) {
+            setDb((p) => ((p.categories as { id: string }[]).some((c) => c.id === found.id) ? p : { ...p, categories: [...p.categories, found] }));
+            setError(null);
+            return found as DB[typeof table][number];
+          }
+        }
+        setError(error.message); throw error;
+      }
+      setError(null);
       setDb((p) => ({ ...p, [table]: [...p[table], data] }));
       return data as DB[typeof table][number];
     }
@@ -138,6 +154,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const value: Store = useMemo(() => ({
     db, ready, mode, error, insert, update, remove,
+    dismissError: () => setError(null),
     resetDemo: () => setDb(seedDB()),
     // keep the standard categories and settings so new expenses can still be recorded
     clearAll: () => setDb({ ...emptyDB(), categories: seedDB().categories, settings: seedDB().settings }),

@@ -306,6 +306,6 @@ insert into categories (name, kind, color) values
   ('Food & Dining','Expense','#8B7CFF'), ('Travel','Expense','#3DE0C5'), ('Fuel','Expense','#FFB547'),
   ('Education','Expense','#FF6B81'), ('Software & Tools','Expense','#5BC0FF'), ('Utilities & Bills','Expense','#C792EA'),
   ('Personal & Living','Expense','#7EE787'), ('Family Support','Expense','#FF9E64'), ('Taxes','Expense','#9AA5FF'),
-  ('Donation','Expense','#F78FB3'), ('Miscellaneous','Expense','#6EE7B7')
+  ('Donation','Expense','#F78FB3'), ('Interest & Fees','Expense','#FF9E64'), ('Miscellaneous','Expense','#6EE7B7')
 on conflict do nothing;
 insert into settings (currency, financial_year_start_month, display_name) values ('INR', 4, 'My Finances');

@@ -22,7 +22,7 @@ Once installed it opens in its own window and reopens offline with the pages you
 ## Connect Supabase
 
 1. Create a Supabase project.
-2. Run `supabase/migrations/0001_init.sql` in the SQL editor, then `0002_leads_followups.sql` (leads, follow-ups and the pending-payments view), then `0003_savings_goals.sql` (savings goals), then `0004_payables.sql` (loans & payables). Run each once, in that order.
+2. Run `supabase/migrations/0001_init.sql` in the SQL editor, then `0002_leads_followups.sql` (leads, follow-ups and the pending-payments view), then `0003_savings_goals.sql` (savings goals), then `0004_payables.sql` (loans & payables), then `0005_interest_category.sql`, then `0006_gifts.sql` (money received that is not income). Run each once, in that order.
 3. Copy `.env.example` to `.env.local` and fill in the project URL and anon key.
 4. Create **your own first login** in Supabase: Authentication > Users > Add user (tick Auto Confirm). The app has no sign-up page, only sign-in.
    Then turn off public sign-ups: Authentication > Sign In / Providers > turn off "Allow new users to sign up".
@@ -72,6 +72,11 @@ Not to be confused with **Receivable**, which is money you lent to others.
 - **Remaining balance** = borrowed amount minus principal repaid. It is derived, and principal repaid can never exceed the amount borrowed.
 - **Net worth** subtracts what you still owe. Borrowing into an account adds cash and debt together, so it changes nothing by itself.
 - Deleting a payment also removes the interest expense it created; deleting a debt removes its payments and their interest expenses.
+
+## Money received that is not income
+
+For a gift, refund or reimbursement (nothing to repay, nothing earned): **Transactions > Money received**.
+It raises the account balance and net worth but is never counted as income, so income and savings-rate figures stay honest.
 
 ## Roles
 

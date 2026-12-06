@@ -63,6 +63,7 @@ export const TXN_TYPES = [
   "Loan Inflow",
   "Debt Repayment",
   "Account Transfer",
+  "Other Money Received",
 ] as const;
 export type TxnType = (typeof TXN_TYPES)[number];
 
@@ -177,6 +178,20 @@ export interface Valuation {
   valuation_date: string;
   price: number;
   value: number;
+}
+
+export const GIFT_KINDS = ["Gift", "Refund", "Reimbursement", "Other"] as const;
+export type GiftKind = (typeof GIFT_KINDS)[number];
+
+/** Money that came in but is not income and is not owed back: a gift, a refund, someone covering a cost. */
+export interface Gift {
+  id: ID;
+  received_date: string;
+  amount: number;
+  account_id: ID;
+  kind: GiftKind;
+  from_name?: string;
+  notes?: string;
 }
 
 export interface Transfer {
@@ -302,6 +317,7 @@ export interface DB {
   investments: Investment[];
   valuations: Valuation[];
   transfers: Transfer[];
+  gifts: Gift[];
   goals: Goal[];
   payables: Payable[];
   payable_payments: PayablePayment[];

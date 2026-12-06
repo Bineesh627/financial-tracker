@@ -155,6 +155,14 @@ export function buildLedger(db: DB): LedgerRow[] {
       description: `Repayment · ${p?.lender_name ?? "Debt"}`, account_id: x.account_id, signed: -principal, amount: principal, source: "Payable",
     });
   }
+  // gifts, refunds and the like: they raise the balance but are not income
+  for (const g of db.gifts ?? []) {
+    rows.push({
+      key: `gf:${g.id}`, date: g.received_date, type: "Other Money Received",
+      description: `${g.kind}${g.from_name ? ` from ${g.from_name}` : ""}${g.notes ? ` · ${g.notes}` : ""}`,
+      account_id: g.account_id, signed: g.amount, amount: g.amount, source: "Gift",
+    });
+  }
   for (const t of db.transfers) {
     rows.push({
       key: `tf:${t.id}`, date: t.txn_date, type: "Account Transfer",

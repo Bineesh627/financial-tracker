@@ -44,6 +44,7 @@ export function buildReport(id: ReportId, db: DB, p: Params): Report {
         ["Loans given", flow("Loan Disbursement", from, to)], ["Loan repayments received", flow("Loan Repayment", from, to)],
         ["Money borrowed (not income)", flow("Loan Inflow", from, to)], ["Debt repaid, principal (not an expense)", flow("Debt Repayment", from, to)],
         ["Investments bought", flow("Investment Purchase", from, to)], ["Investments sold", flow("Investment Sale", from, to)],
+        ["Other money received: gifts, refunds (not income)", flow("Other Money Received", from, to)],
         ["Account transfers (not income or expense)", flow("Account Transfer", from, to)],
       ];
       return { title: `Monthly financial report ${p.month}`, columns: ["Line", "Amount (₹)"], rows, moneyCols: [1] };
@@ -119,14 +120,14 @@ export function buildReport(id: ReportId, db: DB, p: Params): Report {
       const inc = flow("Income", from, to), exp = flow("Expense", from, to);
       const lent = flow("Loan Disbursement", from, to), rep = flow("Loan Repayment", from, to);
       const buy = flow("Investment Purchase", from, to), sell = flow("Investment Sale", from, to);
-      const borrowed = flow("Loan Inflow", from, to), repaid = flow("Debt Repayment", from, to);
-      const operating = inc - exp, lending = rep - lent, investing = sell - buy, financing = borrowed - repaid;
+      const borrowed = flow("Loan Inflow", from, to), repaid = flow("Debt Repayment", from, to), gifts = flow("Other Money Received", from, to);
+      const operating = inc - exp, lending = rep - lent, investing = sell - buy, financing = borrowed - repaid + gifts;
       const rows: (string | number)[][] = [
         ["Opening cash", opening],
         ["Income received", inc], ["Expenses paid", -exp], ["Net operating cash flow", operating],
         ["Loans given", -lent], ["Loan repayments received", rep], ["Net lending cash flow", lending],
         ["Investments bought", -buy], ["Investments sold", sell], ["Net investing cash flow", investing],
-        ["Money borrowed", borrowed], ["Debt repaid (principal)", -repaid], ["Net financing cash flow", financing],
+        ["Money borrowed", borrowed], ["Debt repaid (principal)", -repaid], ["Gifts, refunds and other receipts", gifts], ["Net financing cash flow", financing],
         ["Net change in cash", operating + lending + investing + financing], ["Closing cash", opening + operating + lending + investing + financing],
       ];
       return { title: "Cash flow statement", columns: ["Line", "Amount (₹)"], rows, moneyCols: [1] };

@@ -9,6 +9,7 @@ const COLORS = ["#8B7CFF", "#3DE0C5", "#FFB547", "#FF6B81", "#5BC0FF", "#C792EA"
 export function seedDB(): DB {
   const bank = "acc-bank", upi = "acc-upi", cash = "acc-cash", fd = "acc-sav";
   return {
+    gifts: [],
     accounts: [
       { id: bank, name: "HDFC Salary Account", kind: "Bank Account", opening_balance: 380000 },
       { id: fd, name: "SBI Savings", kind: "Bank Account", opening_balance: 200000 },
@@ -126,5 +127,5 @@ export function seedDB(): DB {
 export const emptyDB = (): DB => ({
   leads: [], follow_ups: [],
   accounts: [], contacts: [], categories: [], incomes: [], income_payments: [], expenses: [], loans: [],
-  loan_repayments: [], investments: [], valuations: [], transfers: [], goals: [], payables: [], payable_payments: [], app_users: [], settings: [],
+  loan_repayments: [], investments: [], valuations: [], transfers: [], gifts: [], goals: [], payables: [], payable_payments: [], app_users: [], settings: [],
 });

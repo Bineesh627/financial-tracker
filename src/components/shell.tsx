@@ -103,7 +103,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
   const router = useRouter();
   const { signedIn, loading, authRequired } = useAuth();
-  const { mode, ready, error } = useStore();
+  const { mode, ready, error, dismissError } = useStore();
   const [drawer, setDrawer] = useState(false);
 
   useEffect(() => setDrawer(false), [path]);
@@ -159,7 +159,7 @@ export function Shell({ children }: { children: React.ReactNode }) {
         )}
         {error && (
           <div role="alert" className="mb-4 rounded-xl border border-coral/30 bg-coral/10 px-3.5 py-2.5 text-xs text-coral">
-            Database error: {error}
+            <div className="flex items-start justify-between gap-3"><span>Database error: {error}</span><button onClick={dismissError} aria-label="Dismiss" className="shrink-0 text-coral/80 hover:text-coral"><X size={14} /></button></div>
           </div>
         )}
         {!ready ? <div className="py-24 text-center text-sm text-muted">Loading your finances…</div> : <div className="mx-auto max-w-[1400px]">{children}</div>}

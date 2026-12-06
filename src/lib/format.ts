@@ -9,7 +9,14 @@ export function cn(...inputs: ClassValue[]) {
 const inr = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 });
 const inr2 = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 });
 
-export const money = (n: number, decimals = false) => (decimals ? inr2 : inr).format(Number.isFinite(n) ? n : 0);
+const inrFixed2 = new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** Whole rupees show without decimals (₹401); anything with paise keeps both digits (₹400.90). */
+export const money = (n: number, decimals = false) => {
+  const v = Number.isFinite(n) ? n : 0;
+  if (decimals) return inrFixed2.format(v);
+  return Math.abs(v - Math.round(v)) < 0.005 ? inr.format(v) : inrFixed2.format(v);
+};
 
 /** Lakh / crore short form, e.g. ₹12.4L, ₹1.2Cr */
 export function moneyShort(n: number) {
@@ -19,7 +26,7 @@ export function moneyShort(n: number) {
   if (a >= 1e7) return `${sign}₹${(a / 1e7).toFixed(2)}Cr`;
   if (a >= 1e5) return `${sign}₹${(a / 1e5).toFixed(2)}L`;
   if (a >= 1e3) return `${sign}₹${(a / 1e3).toFixed(1)}K`;
-  return `${sign}₹${a.toFixed(0)}`;
+  return Math.abs(a - Math.round(a)) < 0.005 ? `${sign}₹${a.toFixed(0)}` : `${sign}₹${a.toFixed(2)}`;
 }
 
 export const pct = (n: number, d = 1) => `${(Number.isFinite(n) ? n : 0).toFixed(d)}%`;
