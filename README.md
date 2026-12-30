@@ -104,3 +104,25 @@ supabase/migrations schema, views, triggers, RLS, storage policy
 - Your "Financial Tracker.xlsx" wasn't available to me, so categories, types and statuses come from the project
   brief. Importing the workbook's rows is a natural next step.
 - Reports and tables export to CSV, Excel and PDF.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    U[User phone / desktop] --> N[Next.js 15 PWA<br/>TypeScript + Tailwind]
+    N --> C[Recharts dashboards]
+    N --> SB[(Supabase Postgres)]
+    N --> SA[Supabase Auth]
+    N --> SS[Supabase Storage]
+    SB --> M[Money logic<br/>balances, wealth, reports]
+    M --> C
+```
+
+## Highlights
+
+- Ledgerly personal finance and wealth tracker, responsive from phone to desktop as a PWA.
+- Demo mode so reviewers can explore the product logic without an account.
+- Supabase Postgres, Auth and Storage behind a Next.js 15 App Router frontend.
+- Charts and reports with Recharts, money logic documented in this README.
+
+<!-- TODO screenshots: dashboard, transactions, wealth/reports view, mobile bottom-tab view. Add live demo link when deployed. -->
