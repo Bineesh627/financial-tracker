@@ -8,6 +8,19 @@
 Next.js 15 (App Router, TypeScript), Tailwind CSS, Recharts, Supabase (Postgres, Auth, Storage).
 Responsive from phone to desktop: sidebar on large screens, drawer and bottom tabs on phones.
 
+## Demo
+
+No public deployment is available yet. See the screenshot above for the dashboard in demo mode, or run it locally:
+
+```bash
+git clone https://github.com/Bineesh627/financial-tracker.git
+cd financial-tracker
+npm install
+npm run dev
+```
+
+Then open `http://localhost:3000`. With no environment variables the app runs in demo mode with sample data kept in your browser.
+
 ## Run it
 
 ```bash
