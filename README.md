@@ -1,5 +1,10 @@
 # Ledgerly: personal finance & wealth
 
+
+## Screenshot
+
+![Ledgerly dashboard in demo mode](docs/screenshot.svg)
+
 Next.js 15 (App Router, TypeScript), Tailwind CSS, Recharts, Supabase (Postgres, Auth, Storage).
 Responsive from phone to desktop: sidebar on large screens, drawer and bottom tabs on phones.
 
